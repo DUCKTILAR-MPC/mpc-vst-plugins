@@ -25,7 +25,7 @@ jobs:
         with:
           fetch-depth: 2   # a PR checks out its merge commit; HEAD^1 is the base it was merged with
       # What checking each release zip found (catalog_build.py, "results"), so the build downloads only zips it has not seen. The week is
-      # in the key, so each week's first build checks everything again; a change under tools/ does too (the script keys on it itself).
+      # in the key, so each week's first build checks everything again; a change to the checking code does too (CHECK_FILES in the script).
       - id: week
         if: ${{ github.event_name != 'pull_request' }}
         run: echo "n=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"

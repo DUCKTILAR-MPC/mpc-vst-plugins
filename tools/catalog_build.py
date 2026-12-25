@@ -665,6 +665,7 @@ def stray_files(catalog_dir):
 
 
 RETRY_DELAYS = (5, 20, 60)   # seconds between tries of a GitHub read: 4 tries in all (tests set it to zeros)
+TESTED_PATIENCE = 300   # seconds a build may lose to failing tested.json reads; after that each is tried once
 
 
 def transient(ex):
@@ -675,16 +676,24 @@ def transient(ex):
     return isinstance(ex, (urllib.error.URLError, TimeoutError, ConnectionError))
 
 
-def read_json(req, timeout=60):
-    """urlopen + json.load, retried on a transient() error (RETRY_DELAYS)."""
+def read_json(req, timeout=60, patience=None):
+    """urlopen + json.load, retried on a transient() error (RETRY_DELAYS). patience: [seconds left] shared by several reads, for
+    reads with a fallback: failed tries and the waits between them come out of it, and no retry starts that it can't cover."""
     for delay in RETRY_DELAYS + (None,):
+        start = time.monotonic()
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.load(r)
         except Exception as ex:
-            if delay is None or not transient(ex):
+            if not transient(ex):
+                raise
+            if patience is not None:
+                patience[0] -= time.monotonic() - start
+            if delay is None or (patience is not None and patience[0] < delay):
                 raise
             time.sleep(delay)
+            if patience is not None:
+                patience[0] -= delay
 
 
 def previous_tested(catalog):
@@ -731,6 +740,7 @@ class GitHub:
     """Release listing and asset download over the GitHub API. Tests substitute a fake with the same two methods."""
     def __init__(self, token=None):
         self.headers = {"Accept": "application/vnd.github+json", "User-Agent": "mpc-vst-catalog"}
+        self.patience = [TESTED_PATIENCE]
         if token:
             self.headers["Authorization"] = "Bearer " + token
 
@@ -774,8 +784,9 @@ class GitHub:
         """Optional root tested.json: [{version, device, firmware, date, id?}]."""
         req = urllib.request.Request("https://raw.githubusercontent.com/%s/HEAD/tested.json" % repo,
                                      headers={"User-Agent": "mpc-vst-catalog"})
+        # many of these fail together when raw.githubusercontent.com is busy, and a plugin whose read fails keeps its published results
         try:
-            return read_json(req)
+            return read_json(req, timeout=20, patience=self.patience)
         except urllib.error.HTTPError as ex:
             if ex.code == 404:
                 return []
@@ -951,19 +962,22 @@ def fetch(src, asset, dest):
 
 # What checking a release zip found is kept in <cache>/results, so a later build does not download the zip again (a full build fetched some
 # 57 GB). The workflow carries that folder between runs. A result is reused only for the same asset (GitHub gives a replaced file a new id)
-# checked by the same code: the key holds the contents of every file in tools/. CATALOG_FULL=1 checks everything again.
+# checked by the same code: the key holds the contents of CHECK_FILES. CATALOG_FULL=1 checks everything again.
+# What decides a check's result, under tools/: this file, catalog_check.py with what it imports and reads, and the installer templates.
+# The rest of tools/ (the website, the PR checks, tests) leaves the kept results alone. test_catalog.py checks the imports are all here.
+CHECK_FILES = ("catalog_build.py", "catalog_check.py", "deps.py", "release", "skin_compat.py", "skin_roles_2x.json", "user_files.py")
 _TOOLS_HASH = []
 
 
 def tools_hash(root=None):
-    """A sha256 over every file under tools/ (name and contents), byte-compiled ones aside."""
+    """A sha256 over CHECK_FILES under tools/ (name and contents), byte-compiled ones aside."""
     if root is None and _TOOLS_HASH:
         return _TOOLS_HASH[0]
     h = hashlib.sha256()
     top = root or os.path.dirname(os.path.abspath(__file__))
     for d, dirs, files in os.walk(top):
-        dirs[:] = sorted(x for x in dirs if x != "__pycache__")
-        for n in sorted(f for f in files if not f.endswith(".pyc")):
+        dirs[:] = sorted(x for x in dirs if x != "__pycache__" and (d != top or x in CHECK_FILES))
+        for n in sorted(f for f in files if not f.endswith(".pyc") and (d != top or f in CHECK_FILES)):
             path = os.path.join(d, n)
             h.update(os.path.relpath(path, top).encode() + b"\0")
             with open(path, "rb") as f:
