@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "catalog_proto"))
 import re  # noqa: E402
 import build as browse_build  # noqa: E402
+import catalog_listings  # noqa: E402
 import catalog_md  # noqa: E402
 import catalog_site  # noqa: E402   (support_goal and load_pages: the current site's own reading of catalog/pages)
 
@@ -77,7 +78,20 @@ def support_and_pages(catalog):
             sup["yearly"] = {k: y[k] for k in ("span", "goal", "raised", "pct", "left", "show")}
     pages = [{"slug": p["slug"], "nav": p["nav"]} for p in catalog_site.load_pages(os.path.join(os.path.dirname(HERE), "catalog", "pages"))
              if not p.get("hidden")]
-    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "controllers": controller_scripts(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES}
+    return {"support": sup, "pages": pages, "apps": companion_apps(catalog), "systems": alternative_os(), "controllers": controller_scripts(), "patches": device_patches(), "platformNames": catalog_site.PLATFORM_NAMES, "listings": other_sources(catalog)}
+
+
+def other_sources(catalog):
+    """The Other sources listings (listings.json beside the built catalog, from catalog/listings/) for the v2 page; [] without the file.
+    Checked again here, as catalog_site.py does: the page links to what the file says."""
+    path = os.path.join(os.path.dirname(os.path.abspath(catalog)), "listings.json")
+    if not os.path.isfile(path):
+        return []
+    listings = json.load(open(path, encoding="utf-8"))["listings"]
+    errors = [m for x in listings for m in catalog_listings.check_listing(x)]
+    if errors:
+        raise SystemExit("listings.json is not valid:\n  " + "\n  ".join(errors))
+    return listings
 
 
 def companion_apps(catalog):
