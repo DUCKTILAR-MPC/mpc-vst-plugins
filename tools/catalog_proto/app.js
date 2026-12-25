@@ -302,7 +302,6 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.q
 function tipBtn(url, who) {
   return url ? `<a class="btn tipbtn" href="${esc(url)}" rel="noopener" title="Tip ${esc(who)} (opens their tip page)"><span aria-hidden="true">☕</span> Tip</a>` : '';
 }
-const closedLive = () => E.filter(e => e.src === 'closed' && fits(e) && e.tier !== 'experimental').length;
 function nav(cur) {
   const n = k => k === 'apps' ? sysList().length : k === 'controllers' ? ctlList().length : E.filter(e => e.k === k && fits(e) && e.tier !== 'experimental').length;
   const link = (h, label, extra = '') => `<a href="#${h}"${cur === h ? ' aria-current="page"' : ''}>${label}${extra}</a>`;
@@ -311,7 +310,6 @@ function nav(cur) {
     SHELVES.map(s => link('shelf-' + s.id, s.label, s.soon ? '<span class="soon">3.11</span>' : `<span class="n">${n(s.id)}</span>`)).join('') +
     ((D.apps || []).length ? link('companion', 'Companion Apps', `<span class="n">${D.apps.length}</span>`) : '') +
     (!PMD && (D.listings || []).length ? link('other', 'Other Sources', `<span class="n">${D.listings.filter(listingFits).length}</span>`) : '') +
-    (E.some(e => e.src === 'closed') ? link('closed', 'Closed Source', `<span class="n">${closedLive()}</span>`) : '') +
     '<h2>Community</h2>' + link('developers', 'Developers', `<span class="n">${devs.length}</span>`) + link('news', 'News') + link('forum', 'Forum') +
     (PMD ? '' : '<h2>Yours</h2>' + link('bookmarks', 'Bookmarks', `<span class="n">${bookmarks.size}</span>`) + link('saved', 'Saved Filters', `<span class="n">${store.get('saved', []).length}</span>`) + link('following', 'Following', `<span class="n">${follows.size + pfollows().length}</span>`) ) +
     '<h2>Guides</h2>' + (D.pages || []).map(g => link('guide-' + g.slug, esc(g.nav))).join('');
@@ -558,10 +556,9 @@ function grid(title, crumb, head) {
   if (F.spread && !['name', 'dev'].includes(F.sort)) list = spread(list);
   const items = fold(list, F);
   const onShelf = location.hash.slice(1) === 'shelf-' + F.kind || (location.hash === '#patches' && F.kind === 'addin');
-  const onClosed = location.hash === '#closed';
-  const pills = [F.kind && !onShelf && ['kind', kindLabel[F.kind]], F.style && ['style', styleOptLabel(F.style)], F.dev && ['dev', F.dev], F.source && !onClosed && ['source', F.source === 'closed' ? 'Closed source' : 'Open source'],
+  const pills = [F.kind && !onShelf && ['kind', kindLabel[F.kind]], F.style && ['style', styleOptLabel(F.style)], F.dev && ['dev', F.dev], F.source && ['source', F.source === 'closed' ? 'Closed source' : 'Open source'],
     F.tested && ['tested', F.tested === 'mine' ? 'Tested on ' + devLabel() : 'Tested on any device'], F.q && ['q', '“' + F.q + '”'], ...F.tags.map(t => ['tag:' + t, t])].filter(Boolean);
-  $('#view').innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1></div></div>`}${onClosed ? `<p class="warnbox">${esc(CLOSED_WARNING)}</p>` : ''}
+  $('#view').innerHTML = `${head || `<div class="head"><div><h1>${esc(title)}</h1></div></div>`}
   <div class="bar fbar">
     ${dropdown('kind', F.kind ? kindLabel[F.kind] : 'Kind', F.kind, opts('kind', [['', 'All kinds'], ...['instrument', 'effect', 'midi', 'addin'].filter(k => kinds[k]).map(k => [k, kindLabel[k], kinds[k]])], F.kind))}
     ${dropdown('style', F.style ? styleOptLabel(F.style) : 'Style', F.style, opts('style', [['', 'All styles'], ...styleOpts], F.style))}
@@ -752,7 +749,6 @@ function route() {
     renderGrid();
   }
   else if (h === 'all') renderGrid();
-  else if (h === 'closed') { F = {...F0, source: 'closed', view: F.view}; renderGrid(); }
   else if (h === 'other' && !PMD && (D.listings || []).length) otherSources();
   else if (h.startsWith('p-')) { plugin(h.slice(2)); if (byId[h.slice(2)]) loadCommunity(byId[h.slice(2)]); if (PMD && byId[h.slice(2)]) PMD.after(byId[h.slice(2)]); }
   else if (PMD && h.startsWith('mpc-')) { const pg = PMD.page(h.slice(4)); if (pg) { crumbs([['Overview', 'overview'], [pg.title, h]]); $('#view').innerHTML = pg.html; if (pg.after) pg.after(); } else notFound(); }
@@ -774,7 +770,6 @@ function route() {
 function renderGrid() {
   const h = location.hash.slice(1);
   if (h.startsWith('shelf-') && F.kind === h.slice(6)) return shelf(h.slice(6));
-  if (h === 'closed') return grid('Closed Source', [['Overview', 'overview'], ['Closed Source', 'closed']]);
   const title = F.style ? tc(styleOptLabel(F.style)) + (F.kind ? ' ' + SHELVES.find(s => s.id === F.kind).label : '') : F.kind ? 'All ' + SHELVES.find(s => s.id === F.kind).label : F.q ? 'Search' : 'All Plugins';
   const cr = [['Overview', 'overview']];
   if (F.kind) cr.push([SHELVES.find(s => s.id === F.kind).label, 'shelf-' + F.kind]);
@@ -1048,7 +1043,7 @@ document.addEventListener('click', ev => {
   if (d.aplat !== undefined) { appPlat = d.aplat; const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.ftog !== undefined) { $('#view').classList.toggle('fopen'); return; }
   if (d.devsort) { devSort = d.devsort; const y = scrollY; route(); scrollTo(0, y); return; }
-  if (d.devt) { const on = devices.includes(d.devt); if (on && devices.length === 1) return; devices = on ? devices.filter(x => x !== d.devt) : ['gen1', 'gen2', 'sample'].filter(x => x === d.devt || devices.includes(x)); store.set('devices', devices); syncDev(); const y = scrollY; if (location.hash.startsWith('#all') || location.hash === '#closed') { nav(location.hash.slice(1)); renderGrid(); } else route(); scrollTo(0, y); return; }
+  if (d.devt) { const on = devices.includes(d.devt); if (on && devices.length === 1) return; devices = on ? devices.filter(x => x !== d.devt) : ['gen1', 'gen2', 'sample'].filter(x => x === d.devt || devices.includes(x)); store.set('devices', devices); syncDev(); const y = scrollY; if (location.hash.startsWith('#all')) renderGrid(); else route(); scrollTo(0, y); return; }
   if (d.install) { t.textContent = 'Sent to the Plugin Manager queue (prototype)'; return; }
   if (d.dd) { openMenu = openMenu === d.dd ? '' : d.dd; renderGrid(); return; }
   if (d.set) {
@@ -1058,19 +1053,19 @@ document.addEventListener('click', ev => {
     if (d.set === 'kind') F.style = '';
     shown = 60;
     const h = location.hash.slice(1);
-    if ((h.startsWith('shelf-') && F.kind !== h.slice(6)) || (h.startsWith('style-') && (d.set === 'kind' || d.set === 'style')) || (h === 'closed' && F.source !== 'closed')) history.replaceState(null, '', '#all');
+    if ((h.startsWith('shelf-') && F.kind !== h.slice(6)) || (h.startsWith('style-') && (d.set === 'kind' || d.set === 'style'))) history.replaceState(null, '', '#all');
     renderGrid(); return;
   }
   if (d.rm) { if (d.rm.startsWith('tag:')) F.tags = F.tags.filter(x => x !== d.rm.slice(4)); else F[d.rm] = '';
     const h = location.hash.slice(1);
-    if ((h.startsWith('shelf-') && d.rm === 'kind') || (h.startsWith('style-') && (d.rm === 'kind' || d.rm === 'style')) || (h === 'closed' && d.rm === 'source')) history.replaceState(null, '', '#all');
+    if ((h.startsWith('shelf-') && d.rm === 'kind') || (h.startsWith('style-') && (d.rm === 'kind' || d.rm === 'style'))) history.replaceState(null, '', '#all');
     renderGrid(); return; }
   if (d.view) { F.view = d.view; renderGrid(); return; }
   if (d.tag) { F = {...F0, tags: [d.tag]}; location.hash = 'all'; if (location.hash === '#all') renderGrid(); return; }
   if (d.kind) { F = {...F0, kind: d.kind}; }
   if (d.load) { F = {...F0, ...store.get('saved', [])[+d.load].f}; }
   if (t.id === 'more') { shown += 60; renderGrid(); return; }
-  if (t.id === 'clear') { const h = location.hash.slice(1); F = {...F0, view: F.view, kind: h.startsWith('shelf-') ? h.slice(6) : '', source: h === 'closed' ? 'closed' : ''}; if (h.startsWith('style-')) history.replaceState(null, '', '#all'); renderGrid(); return; }
+  if (t.id === 'clear') { const h = location.hash.slice(1); F = {...F0, view: F.view, kind: h.startsWith('shelf-') ? h.slice(6) : ''}; if (h.startsWith('style-')) history.replaceState(null, '', '#all'); renderGrid(); return; }
   if (t.id === 'save') {
     const s = store.get('saved', []); const f = {kind: F.kind, style: F.style, q: F.q, tags: F.tags, dev: F.dev, source: F.source, tested: F.tested};
     s.unshift({name: describe(f), desc: 'Saved ' + new Date().toLocaleDateString(), f}); store.set('saved', s.slice(0, 8));
