@@ -1042,15 +1042,34 @@ class BuildTest(Base):
         finally:
             del os.environ["CATALOG_FULL"]
 
-    def test_the_tools_hash_follows_every_file(self):
+    def test_the_tools_hash_follows_the_checking_code_only(self):
         d = os.path.join(self.tmp, "t")
-        os.makedirs(os.path.join(d, "sub", "__pycache__"))
-        open(os.path.join(d, "a.py"), "w").write("x = 1\n")
+        os.makedirs(os.path.join(d, "release", "__pycache__"))
+        os.makedirs(os.path.join(d, "catalog_site"))
+        open(os.path.join(d, "catalog_check.py"), "w").write("x = 1\n")
         first = catalog_build.tools_hash(d)
-        open(os.path.join(d, "sub", "__pycache__", "a.pyc"), "w").write("compiled")
-        self.assertEqual(catalog_build.tools_hash(d), first)
-        open(os.path.join(d, "sub", "rules.json"), "w").write("{}")
-        self.assertNotEqual(catalog_build.tools_hash(d), first)
+        for other in ("catalog_site.py", os.path.join("catalog_site", "guide.js"), os.path.join("release", "__pycache__", "a.pyc")):
+            open(os.path.join(d, other), "w").write("site text")
+            self.assertEqual(catalog_build.tools_hash(d), first, other)
+        open(os.path.join(d, "release", "install.sh"), "w").write("#!/bin/sh\n")
+        second = catalog_build.tools_hash(d)
+        self.assertNotEqual(second, first)
+        open(os.path.join(d, "catalog_check.py"), "w").write("x = 2\n")
+        self.assertNotEqual(catalog_build.tools_hash(d), second)
+
+    def test_the_tools_hash_covers_what_the_check_imports(self):
+        import ast
+        top = os.path.dirname(os.path.abspath(catalog_build.__file__))
+        todo, seen = ["catalog_check.py"], set()
+        while todo:
+            name = todo.pop()
+            seen.add(name)
+            for n in ast.walk(ast.parse(open(os.path.join(top, name), encoding="utf-8").read())):
+                mods = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module] if isinstance(n, ast.ImportFrom) else []
+                todo += [m + ".py" for m in mods if m and m + ".py" not in seen and os.path.isfile(os.path.join(top, m + ".py"))]
+        self.assertEqual(seen - set(catalog_build.CHECK_FILES), set())
+        for name in catalog_build.CHECK_FILES:
+            self.assertTrue(os.path.exists(os.path.join(top, name)), name)
 
     def escaped(self, version="1.0.0"):
         """A release zip as release.py wrote it before #1816: the folder's apostrophe XML-escaped in plugin-meta.xml's file=."""
@@ -1184,6 +1203,33 @@ class BuildTest(Base):
             self.assertFalse(catalog_build.transient(urllib.error.HTTPError("u", 403, "x", {}, None)))
         finally:
             catalog_build.urllib.request.urlopen, catalog_build.RETRY_DELAYS = old, delays
+
+    def test_failing_tested_json_reads_stop_retrying(self):
+        import urllib.error
+        calls, waits = [], []
+
+        def urlopen(req, timeout=None):
+            calls.append(req.full_url)
+            raise urllib.error.HTTPError(req.full_url, 503, "x", {}, None)
+        old = catalog_build.urllib.request.urlopen, catalog_build.time.sleep
+        catalog_build.urllib.request.urlopen, catalog_build.time.sleep = urlopen, waits.append
+        try:
+            src = catalog_build.GitHub()
+            tries = []
+            for n in range(10):   # the last of the patience still covers a few short waits
+                calls.clear()
+                with self.assertRaises(urllib.error.HTTPError):
+                    src.tested("acme/x%d" % n)
+                tries.append(len(calls))
+            self.assertEqual(tries[:3], [4, 4, 4])   # 85 s of waits each
+            self.assertEqual(tries[-2:], [1, 1])
+            self.assertLessEqual(sum(waits), catalog_build.TESTED_PATIENCE)
+            calls.clear()
+            with self.assertRaises(urllib.error.HTTPError):
+                src._get("https://api.github.com/x")   # the API's reads have no fallback: still retried
+            self.assertEqual(len(calls), 4)
+        finally:
+            catalog_build.urllib.request.urlopen, catalog_build.time.sleep = old
 
     def sdk_only_zip(self, version="1.0.0"):
         """An Akai SDK-format zip as Akai's tools make it: one folder, binaries in VST/, no per-build zips."""
