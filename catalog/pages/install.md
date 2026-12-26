@@ -16,6 +16,8 @@ Answer two questions below for your steps, or open the full instructions under t
 ::: folds
 
 ## MPC OS 3.11 or later
+> **Known problem with 3.0.0: USB stick or SD card install.** Tapping the Plugin Manager tile may drop you back to the main screen. You have not done anything wrong. A fix is coming in 3.0.1.
+
 Save your project before you start.
 
 ### 1. Download the app
