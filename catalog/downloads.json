@@ -2,6 +2,13 @@
   "_comment": "Files the catalog site copies from their releases into dl/, so the Install page can write them to a drive in the browser (tools/site_downloads.py, docs/CATALOG.md). Pinned by SHA-256: update the pin when the release changes. A file whose release is missing is skipped with a warning; a checksum mismatch fails the build.",
   "files": [
     {
+      "id": "pm-app",
+      "file": "Plugin-Manager-Launcher-3.0.0-mpc.zip",
+      "version": "3.0.0",
+      "url": "https://github.com/open-mpc/plugin-manager/releases/download/plugin-manager-app-v3.0.0/Plugin-Manager-Launcher-3.0.0-mpc.zip",
+      "sha256": "3c0cbe5e3fbad35ee2a28d6c4053f195903733640974fbfbf96fb6f24fa841de"
+    },
+    {
       "id": "pm-gen1",
       "file": "OpenMPC-Plugin-Manager-2.5.4-Gen1.zip",
       "version": "2.5.4",
