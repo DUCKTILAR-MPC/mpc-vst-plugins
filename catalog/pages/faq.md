@@ -83,11 +83,14 @@ Yes, any drive's `VST2 Plugins` folder works, and a plugged-in stick shows strai
 ## Using plugins and the Plugin Manager
 
 ::: details Where is the Plugin Manager's web page?
-Add Plugin Manager to a track: its status line at the bottom shows `On your phone or computer: http://…:8790`. Open that on any device on the same Wi-Fi. It works while the Plugin Manager is on a track; after APPLY restarts MPC it comes back when the project with the Plugin Manager reopens.
+Open the Plugin Manager: the line at the bottom shows `On your phone or computer: http://…:8790`. Open that on any device on the same Wi-Fi.
+
+- **3.0 app (MPC OS 3.11 or later):** with the display add-in installed and **Background server** on (SETTINGS), it works whenever MPC is running.
+- **2.x plugin (3.10.1 and earlier):** add it to a track. It works while it is on a track; after APPLY restarts MPC it comes back when that project reopens.
 :::
 
 ::: details Is the web page safe?
-It has no password: anyone on your network can use it while the Plugin Manager is open. Other web sites can't control it. On a network you don't trust, close the Plugin Manager when you're done.
+It has no password: anyone on your network can use it while it is on. Other web sites can't control it. On a network you don't trust, turn **Background server** off in the 3.0 app's SETTINGS, or close the 2.x plugin when you're done.
 :::
 
 ::: details Do sequencer plugins still drive other tracks?
