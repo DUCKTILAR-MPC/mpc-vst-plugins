@@ -25,11 +25,10 @@ MPC OS **3.10.1** adds official support for third-party VST2 plugins: turn on **
 MPC lists every plugin folder in a **`VST2 Plugins`** folder at the root of any drive (internal, SD card, USB) under
 **External VST Plugins**. No SSH, no root, no settings edits. Every plugin in the catalog works this way.
 
-- **New to this?** [Install the Plugin Manager](https://open-mpc.github.io/install.html) (or [Getting started](docs/GETTING_STARTED.md)): put the **OpenMPC Plugin Manager VST** on a USB stick (one click
-  in the installer app, or copy its folder yourself), add it to a track, and open the address it shows on your phone or computer:
-  browse the catalog, install, update, move old installs and add ROMs from there, or on the MPC's own screen.
-  On 3.10.1 the **Plugin Manager App** is an alternative: a Plugin Manager tile in MENU, full screen, instead of a plugin on a
-  track (Gen1 and Gen2; install it from the catalog).
+- **New to this?** [Install the Plugin Manager](https://open-mpc.github.io/install.html) (or [Getting started](docs/GETTING_STARTED.md)). On **MPC OS 3.11 or
+  later** it is **Plugin Manager 3.0**, an app with its own tile in the mode menu. On **3.10.1 and earlier** it is the 2.x **Plugin Manager
+  VST**, a plugin on a track (2.6.1 is its last version). Either way you browse the catalog and install, update and remove from the MPC's screen
+  or from your phone or computer.
 - **Already have plugins installed** (with the installer, the Plugin Manager or a stick)? On 3.10.1 the plugin browser only lists
   plugins in `VST2 Plugins`. Your plugins and saved projects are fine; move them with one tap in the Plugin Manager 1.0, or with
   the installer app's **Move** button. Details in [Getting started](docs/GETTING_STARTED.md#already-have-plugins).
@@ -110,8 +109,8 @@ Emulator and firmware ports (big.LITTLE pinning, ring buffers, PGO): [docs/EMULA
 | Route | For |
 |---|---|
 | **[Installer app](tools/desktop/README.md)** (Windows, Mac, Linux) | Connects over SSH, installs a batch of catalog plugins or your own zips with one MPC restart, backs up settings first, removes plugins, installs to SD/USB, runs device patches. |
-| **[Plugin Manager VST](https://github.com/open-mpc/plugin-manager)** | A plugin that browses the catalog and installs, updates and removes plugins on the MPC itself, with rollback. Gen1 and Gen2. |
-| **[Plugin Manager App](https://open-mpc.github.io/)** | The same manager as a full-screen MENU tile instead of a plugin on a track. MPC OS 3.10.1, Gen1 and Gen2. |
+| **[Plugin Manager 3.0](https://github.com/open-mpc/plugin-manager)** | The manager as an app in the mode menu: plugins, add-ins, launcher apps and controller scripts, with rollback. MPC OS 3.11 or later, Gen1, Gen2 and Force. |
+| **[Plugin Manager VST](https://github.com/open-mpc/plugin-manager/tree/plugin-manager-g2-v2.6.1#readme)** (2.x) | The manager as a plugin on a track, for MPC OS 3.10.1 and earlier. No longer updated: 2.6.1 is the last version. The 2.x Plugin Manager App add-in is replaced by 3.0. |
 | **`tools/mpc-store.sh`** | The same install, update, remove and sync from a shell on the device. |
 | **USB stick, no SSH** | [docs/USB_STICK.md](docs/USB_STICK.md) (Gen1/Force), [docs/GEN2.md](docs/GEN2.md) (Gen2). |
 | **Release zip** | Each zip carries its own `install.sh`, `uninstall.sh` and `INSTALL.md`. [Install guide](https://open-mpc.github.io/install.html) |

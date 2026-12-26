@@ -7,7 +7,9 @@ summary: How to use the Plugin Manager - the 3.0 app for MPC OS 3.11 and later, 
 
 This is the manual for the **OpenMPC Plugin Manager**, which installs, updates and removes what is in the catalog on your MPC or Force. To put it on your MPC in the first place, use the [Install page](install.html). Quick answers are in the [FAQ](faq.html).
 
-**Which one have you got?** On **MPC OS 3.11 or later**, version **3.0** is an app in the mode menu, described first. It is in [beta](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.0-beta.2). On **3.10.1 and earlier**, version **2.x** is a plugin on a track: see the sections marked 2.x below.
+**Which one have you got?** On **MPC OS 3.11 or later**, version **3.0** is an app in the mode menu, described first. [Download it](https://github.com/open-mpc/plugin-manager/releases/tag/plugin-manager-app-v3.0.0). On **3.10.1 and earlier**, version **2.x** is a plugin on a track: see the sections marked 2.x below.
+
+**Moving from 2.x on MPC OS 3.11:** in the 2.x Manager, open **Addins** and install **Plugin Manager 3** (if you have the 2.x **Plugin Manager App** add-in, it shows as an **Update**). MPC restarts once, then **Plugin Manager** is in the mode menu.
 
 ## The 3.0 app
 Open the mode menu, go to the page after the last page of modes, and tap **Plugin Manager**. It needs a network connection for the catalog. **EXIT** goes back to MPC.
@@ -28,7 +30,7 @@ Open the mode menu, go to the page after the last page of modes, and tap **Plugi
 
 **Web page:** switch on **Background server** in Settings, then open the address shown there on a phone or computer on the same Wi-Fi. It has no password.
 
-Tell us how the beta goes in the [Discord](https://discord.gg/sRRysZSgu3) or the [Facebook group](https://www.facebook.com/groups/openmpc), with your MPC model and MPC OS version.
+Tell us how it goes in the [Discord](https://discord.gg/sRRysZSgu3) or the [Facebook group](https://www.facebook.com/groups/openmpc), with your MPC model and MPC OS version.
 
 ::: folds
 
@@ -43,7 +45,6 @@ If anything fails, the plugin folder and `MPC.settings` are put back as they wer
 
 ## 2.x: Opening it
 - **As a plugin:** add a Plugin track and choose **External VST Plugins → OpenMPC → Plugin Manager**. It needs a network connection for the catalog.
-- **From MENU (the Plugin Manager app):** on MPC OS 3.10.1 and 3.11.0, Gen2 models, the optional **Plugin Manager app** adds a tile to MENU that opens the same screen full size, with no track needed. Install it from the Manager's own add-ins list; it also installs Addin Restore so it comes back after a reboot.
 - **From a phone or computer:** the [web page](#the-web-page), below.
 
 The strip at the top shows **ONLINE** or **OFFLINE** (the catalog) and a **storage readout** for the drive new plugins go to.
