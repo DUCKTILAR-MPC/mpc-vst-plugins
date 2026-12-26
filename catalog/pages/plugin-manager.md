@@ -11,6 +11,17 @@ This is the manual for the **OpenMPC Plugin Manager**, which installs, updates a
 
 **Moving from 2.x on MPC OS 3.11:** in the 2.x Manager, open **Addins** and install **Plugin Manager 3** (if you have the 2.x **Plugin Manager App** add-in, it shows as an **Update**). MPC restarts once, then **Plugin Manager** is in the mode menu.
 
+## What's new in 3.0
+
+Plugin Manager 3.0 is an app with its own tile in the mode menu. It needs MPC OS 3.11 or later.
+
+1. **Opens over MPC.** With the small display add-in, MPC keeps running while you browse.
+2. **A new front page.** Instruments, Effects, MIDI, Addins, Apps and Controllers, with picks, trending and new plugins.
+3. **Everything in one place.** Plugins, add-ins, launcher apps and controller scripts.
+4. **Discover and Manage.** Discover shows what you don't have yet. Manage shows what is installed and what has an update.
+5. **Easier to find things.** One filter sheet, grid or list view, and the data wheel moves between cards.
+6. **Lighter and faster.** Bigger text, quicker screens and a much smaller download.
+
 ## The 3.0 app
 Open the mode menu, go to the page after the last page of modes, and tap **Plugin Manager**. It needs a network connection for the catalog. **EXIT** goes back to MPC.
 
